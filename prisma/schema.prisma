@@ -1,0 +1,94 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id              String            @id @default(cuid())
+  email           String            @unique
+  name            String
+  passwordHash    String
+  role            String            @default("caregiver") // "professional" | "caregiver"
+  preferencesJson String            @default("{\"sound\":true,\"largeText\":false,\"reducedMotion\":true}")
+  createdAt       DateTime          @default(now())
+  children        ChildProfile[]
+  scenarios       Scenario[]
+  sessions        PracticeSession[]
+  feedbacks       Feedback[]
+}
+
+model ChildProfile {
+  id        String            @id @default(cuid())
+  alias     String
+  ageRange  String            @default("8–12 años")
+  notes     String            @default("")
+  ownerId   String
+  owner     User              @relation(fields: [ownerId], references: [id], onDelete: Cascade)
+  createdAt DateTime          @default(now())
+  sessions  PracticeSession[]
+}
+
+model Scenario {
+  id          String   @id @default(cuid())
+  title       String
+  context     String   // "Colegio" | "Hogar" | "Amigos" | "Comunidad"
+  emotion     String   // "Alegría" | "Tristeza" | "Enojo" | "Miedo"
+  description String
+  story       String
+  explanation String
+  cause       String
+  status      String   @default("draft") // "published" | "review" | "draft"
+  scene       Int      @default(0)
+  age         String   @default("8–12 años")
+  authorId    String?
+  author      User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+}
+
+model PracticeSession {
+  id              String        @id @default(cuid())
+  version         Int           @default(2)
+  startedAt       DateTime      @default(now())
+  endedAt         DateTime?
+  endedEarly      Boolean       @default(false)
+  scenarioIdsJson String        // JSON array of scenario IDs
+  cursor          Int           @default(0)
+  phase           String        @default("introduction") // "introduction" | "activity" | "handoff"
+  progressStep    Int           @default(0)
+  progressAnswer  String        @default("")
+  progressCause   String        @default("")
+  skippedJson     String        @default("[]")
+  userId          String
+  user            User          @relation(fields: [userId], references: [id], onDelete: Cascade)
+  childId         String?
+  child           ChildProfile? @relation(fields: [childId], references: [id], onDelete: SetNull)
+  activities      Activity[]
+}
+
+model Activity {
+  id         String          @id
+  sessionId  String
+  session    PracticeSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  scenarioId String?
+  title      String
+  emotion    String
+  answer     String
+  cause      String
+  status     String          @default("completed") // "completed" | "interrupted"
+  date       DateTime        @default(now())
+}
+
+model Feedback {
+  id          String   @id @default(cuid())
+  screen      String
+  observation String
+  suggestion  String   @default("")
+  userId      String?
+  user        User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+  date        DateTime @default(now())
+}
