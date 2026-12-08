@@ -18,7 +18,7 @@ test("professional copy preserves local-storage limits and review requirements",
   const workspace = read(paths[1]);
   const preparation = read(paths[2]);
   assert.match(landing, /Preparar una sesión</);
-  assert.match(landing, /No hay cuentas, permisos reales ni sincronización/);
+  assert.match(landing, /No ingreses datos personales de niños/);
   assert.match(workspace, /No ingreses datos personales de niños/);
   assert.match(workspace, /publicarlas no constituye una validación clínica/);
   assert.match(workspace, /Plantillas locales editables, sin generación con IA/);

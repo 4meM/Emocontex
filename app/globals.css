@@ -267,6 +267,7 @@ h1 { color: #30372f; font-size: clamp(27px, 2.35vw, 36px); font-weight: 620; lin
 .practice-wait { max-width: 650px; margin: 15vh auto; padding: 24px; display: grid; gap: 24px; text-align: center; }
 .practice-wait h1 { font-size: 32px; }
 .practice-wait .button { justify-self: center; min-height: 48px; }
+.practice-wait .completion-actions { display: flex; justify-content: center; align-items: center; flex-wrap: wrap; gap: 12px; }
 @media (max-width: 850px) { .landing-hero { gap: 32px; padding-block: 40px 60px; }.landing-header nav > a:not(.button) { display: none; }.landing-steps { gap: 24px; }.landing-purpose { gap: 24px; padding: 28px; } }
 @media (max-width: 640px) { .landing-header { gap: 12px; flex-wrap: wrap; }.landing-header .brand { font-size: 25px; }.landing-header nav { gap: 12px; }.landing-hero, .landing-steps, .landing-purpose { grid-template-columns: 1fr; }.landing-hero { gap: 36px; padding-block-start: 26px; }.landing-story { transform: none; }.landing-purpose { padding: 24px; }.landing-process { padding-block: 32px 48px; }.landing-steps article { display: grid; grid-template-columns: 42px 1fr; column-gap: 16px; }.landing-steps h3 { margin-block: 8px 12px; }.landing-steps p { grid-column: 2; }.landing .button { white-space: normal; }.landing-faq { margin-block: 48px; } }
 
@@ -294,3 +295,22 @@ h1 { color: #30372f; font-size: clamp(27px, 2.35vw, 36px); font-weight: 620; lin
 .session-summary ol { padding-inline-start: 1.5rem; display: grid; gap: 1.5rem; }
 .session-history { margin-block: 1rem; }
 .session-history summary { cursor: pointer; padding-block: .75rem; }
+
+/* Auth & Child Profiles */
+.auth-page { min-height: 100vh; display: grid; place-items: center; padding: 24px; background: var(--background); }
+.auth-card { width: 100%; max-width: 460px; background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 32px; display: grid; gap: 20px; box-shadow: 0 8px 24px #303a320a; }
+.auth-tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--sidebar); padding: 4px; border-radius: 10px; }
+.auth-tabs button { min-height: 40px; border: 0; background: transparent; border-radius: 7px; font-weight: 600; color: var(--muted); }
+.auth-tabs button.selected { background: var(--surface); color: var(--green-dark); box-shadow: 0 1px 3px #00000010; }
+.auth-form { display: grid; gap: 14px; }
+.auth-form label { display: grid; gap: 6px; font-size: 12px; font-weight: 600; color: var(--foreground); }
+.auth-form input, .auth-form select { min-height: 44px; padding: 10px 12px; border: 1px solid #bac5b4; border-radius: 8px; background: white; color: var(--foreground); font-size: 14px; }
+.auth-demo-box { background: var(--green-soft); border-radius: 10px; padding: 14px; display: grid; gap: 10px; font-size: 12px; color: var(--green-dark); }
+.auth-demo-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.child-profiles-grid { display: grid; gap: 12px; margin-block: 16px; }
+.child-profile-card { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 14px 16px; border: 1px solid var(--border); border-radius: 10px; background: var(--background); }
+.child-profile-form { display: grid; grid-template-columns: 1fr 140px auto; gap: 10px; align-items: end; margin-block-start: 16px; }
+.child-profile-form label { display: grid; gap: 6px; font-size: 12px; font-weight: 600; }
+.child-profile-form input, .child-profile-form select { min-height: 42px; padding: 8px 10px; border: 1px solid #bac5b4; border-radius: 8px; background: white; }
+.user-role-pill { display: inline-flex; align-items: center; padding: 4px 10px; border-radius: 999px; background: var(--green-soft); color: var(--green-dark); font-size: 11px; font-weight: 600; margin-block-end: 16px; width: fit-content; }
+@media (max-width: 640px) { .child-profile-form { grid-template-columns: 1fr; } }
