@@ -22,7 +22,7 @@ test("interrupted sessions remain visible but do not inflate completion counts",
 });
 
 test("scenario review cannot save whitespace-only required content", () => {
-  const scenario = { title: "Título", story: "Historia", cause: "Causa", explanation: "Explicación" };
+  const scenario = { title: "Título", story: "Historia", cause: "Causa" };
   assert.equal(hasScenarioContent(scenario), true);
   for (const field of Object.keys(scenario)) assert.equal(hasScenarioContent({ ...scenario, [field]: "  \n " }), false);
 });

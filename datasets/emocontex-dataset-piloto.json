@@ -1,0 +1,732 @@
+{
+  "nombre": "Emocontex · Situaciones cotidianas",
+  "version": "0.5.0",
+  "fecha": "2026-12-11",
+  "estado": "seleccion_depurada",
+  "nota": "Selección de clips horizontales de situaciones cotidianas. Los escenarios base también tienen un GIF corto y un fotograma inicial.",
+  "criterio": "La pista de la causa debe verse en el clip. Si solo se ve una expresión o falta el hecho que la provoca, la escena no entra en la selección.",
+  "estadosDeRevision": {
+    "accion_y_reaccion_en_plano": "Los fotogramas revisados permiten identificar la acción y relacionarla con la reacción propuesta.",
+    "detalle_visual_del_relato": "Los fotogramas muestran la acción o pista indicada. El relato aporta los detalles de la situación que no salen en el clip."
+  },
+  "licencias": {
+    "pexels": {
+      "nombre": "Licencia de Pexels",
+      "url": "https://www.pexels.com/license/",
+      "terminos": "https://www.pexels.com/terms-of-service/",
+      "atribucionObligatoria": false
+    }
+  },
+  "escenas": [
+    {
+      "id": "alegria-1",
+      "emocion": "Alegría",
+      "contexto": "Amigos",
+      "titulo": "Celebrar un gol",
+      "causaPropuesta": "El equipo marca un gol antes de que los jugadores corran a abrazarse.",
+      "reaccionDescrita": "Primero se ve el tiro y luego el festejo del equipo.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Kampus Production",
+        "url": "https://www.pexels.com/video/a-soccer-team-celebrating-after-a-penalty-kick-8938332/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "alegria-2",
+      "emocion": "Alegría",
+      "contexto": "Comunidad",
+      "titulo": "Aprender a montar bicicleta",
+      "causaPropuesta": "Consigue avanzar en bicicleta mientras su familia aplaude.",
+      "reaccionDescrita": "Se ven el intento, el avance y las personas que lo animan.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "RDNE Stock project",
+        "url": "https://www.pexels.com/video/boy-learning-using-bicycle-8799165/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "alegria-6",
+      "emocion": "Alegría",
+      "contexto": "Hogar",
+      "titulo": "Jugar con harina al cocinar",
+      "causaPropuesta": "Los niños le ponen harina a su mamá mientras cocinan juntos.",
+      "reaccionDescrita": "La mamá y los niños sonríen al ver la harina.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Ivan S",
+        "url": "https://www.pexels.com/video/kids-putting-flour-on-mommy-s-face-4896502/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 2,
+        "segundos": 10.5
+      }
+    },
+    {
+      "id": "alegria-7",
+      "emocion": "Alegría",
+      "contexto": "Comunidad",
+      "titulo": "Atrapar burbujas en el parque",
+      "causaPropuesta": "Su familia hace burbujas y le ayuda a atraparlas.",
+      "reaccionDescrita": "El niño sonríe y se mueve para jugar con las burbujas.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Kampus Production",
+        "url": "https://www.pexels.com/video/parents-playing-with-their-children-7677029/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "alegria-8",
+      "emocion": "Alegría",
+      "contexto": "Hogar",
+      "titulo": "Celebrar una jugada con un amigo",
+      "causaPropuesta": "Está jugando en la computadora con un amigo y celebran una jugada.",
+      "reaccionDescrita": "El niño de rojo levanta los brazos y sonríe mientras ambos miran la pantalla.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Kampus Production",
+        "url": "https://www.pexels.com/video/a-little-boy-playing-a-video-game-on-a-pc-8174321/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "tristeza-3",
+      "emocion": "Tristeza",
+      "contexto": "Comunidad",
+      "titulo": "El resultado del partido no fue el esperado",
+      "causaPropuesta": "El marcador muestra que su equipo va perdiendo.",
+      "reaccionDescrita": "La ropa y el marcador muestran la situación. Después los dos bajan la mirada y se llevan la mano a la cara.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "SHVETS production",
+        "url": "https://www.pexels.com/video/a-man-and-woman-looking-disappointed-7548107/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "tristeza-6",
+      "emocion": "Tristeza",
+      "contexto": "Comunidad",
+      "titulo": "Despedirse en la estación",
+      "causaPropuesta": "La persona que la acompaña se despide y camina hacia el tren.",
+      "reaccionDescrita": "La mujer queda sola en el andén después de la despedida.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "RDNE Stock project",
+        "url": "https://www.pexels.com/video/a-man-leaving-his-partner-6413921/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "miedo-6",
+      "emocion": "Miedo",
+      "contexto": "Comunidad",
+      "titulo": "Ver el instrumento del dentista",
+      "causaPropuesta": "El dentista acerca un instrumento para explicarle la revisión.",
+      "reaccionDescrita": "La niña se queda tensa y mira el instrumento antes de tranquilizarse.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Nadezhda Moryak",
+        "url": "https://www.pexels.com/video/a-dnttist-relaxing-her-young-patient-7803018/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "enojo-4",
+      "emocion": "Enojo",
+      "contexto": "Hogar",
+      "titulo": "Intentar resolver un rompecabezas",
+      "causaPropuesta": "Intenta mover las piezas del rompecabezas y le cuesta resolverlo.",
+      "reaccionDescrita": "Se ven los intentos y cómo suelta el rompecabezas con frustración.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "kaboompics",
+        "url": "https://www.pexels.com/video/a-person-getting-frustrated-at-a-puzzle-7312392/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 4.5,
+        "segundos": 9
+      }
+    },
+    {
+      "id": "enojo-6",
+      "emocion": "Enojo",
+      "contexto": "Comunidad",
+      "titulo": "Fallar un bateo",
+      "causaPropuesta": "Intenta batear la pelota y no logra pegarle en ese intento.",
+      "reaccionDescrita": "El jugador baja el bate y se inclina con frustración antes de volver a intentarlo.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Tima Miroshnichenko",
+        "url": "https://www.pexels.com/video/baseball-player-missing-the-baseball-then-shows-his-frustration-5182924/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "enojo-7",
+      "emocion": "Enojo",
+      "contexto": "Hogar",
+      "titulo": "Frustrarse al escribir",
+      "causaPropuesta": "Intenta escribir algo varias veces y acaba arrugando la hoja.",
+      "reaccionDescrita": "Se tensa y aprieta el papel después de escribir.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Tima Miroshnichenko",
+        "url": "https://www.pexels.com/video/person-getting-frustrated-5197396/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "enojo-8",
+      "emocion": "Enojo",
+      "contexto": "Hogar",
+      "titulo": "Volver a escribir una tarea",
+      "causaPropuesta": "Escribe en una hoja y, al no quedar conforme, agarra el papel y lo arruga.",
+      "reaccionDescrita": "Se ven sus manos apartando el cuaderno y haciendo una bola con el papel.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Tima Miroshnichenko",
+        "url": "https://www.pexels.com/video/a-man-crumbling-used-papers-with-errors-4873122/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "sorpresa-1",
+      "emocion": "Sorpresa",
+      "contexto": "Hogar",
+      "titulo": "Encontrar un peluche al abrir un regalo",
+      "causaPropuesta": "Abre la caja y descubre un peluche.",
+      "reaccionDescrita": "La niña levanta el peluche desde el interior de la caja y lo abraza.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Ron Lach",
+        "url": "https://www.pexels.com/video/a-child-opening-a-present-9196829/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "sorpresa-2",
+      "emocion": "Sorpresa",
+      "contexto": "Hogar",
+      "titulo": "Recibir una torta de cumpleaños inesperada",
+      "causaPropuesta": "Le llevan una torta con velas a la habitación.",
+      "reaccionDescrita": "El hermano entra con la torta y ella sonríe al entender la sorpresa.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "cottonbro studio",
+        "url": "https://www.pexels.com/video/birthday-celebration-of-younger-sibling-7254285/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "sorpresa-4",
+      "emocion": "Sorpresa",
+      "contexto": "Comunidad",
+      "titulo": "Abrir un regalo inesperado",
+      "causaPropuesta": "Abre una caja de regalo y ve su contenido.",
+      "reaccionDescrita": "La mujer abre la boca al ver el interior de la caja.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Gustavo Fring",
+        "url": "https://www.pexels.com/video/woman-opening-gift-6637345/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "sorpresa-6",
+      "emocion": "Sorpresa",
+      "contexto": "Hogar",
+      "titulo": "Descubrir una sorpresa en familia",
+      "causaPropuesta": "Su familia le entrega una caja y descubre lo que hay dentro.",
+      "reaccionDescrita": "La mujer abre la boca y luego abraza a quien le preparó el regalo.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Nicole Michalou",
+        "url": "https://www.pexels.com/video/family-surprised-a-woman-with-christmas-gift-5745611/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "sorpresa-7",
+      "emocion": "Sorpresa",
+      "contexto": "Hogar",
+      "titulo": "Que alguien llegue de improviso",
+      "causaPropuesta": "Su papá se acerca mientras ella está distraída mirando el teléfono.",
+      "reaccionDescrita": "Ella levanta la mirada y reacciona con una sonrisa amplia al verlo.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "RDNE Stock project",
+        "url": "https://www.pexels.com/video/surprised-woman-receiving-a-gift-from-her-father-6121075/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "asco-5",
+      "emocion": "Asco",
+      "contexto": "Hogar",
+      "titulo": "Dos personas prueban fruta ácida",
+      "causaPropuesta": "Prueba un trozo de limón y nota su sabor ácido.",
+      "reaccionDescrita": "Después del bocado, el niño baja el limón y se tapa la cara.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "KATRIN BOLOVTSOVA",
+        "url": "https://www.pexels.com/video/a-girl-and-a-boy-trying-to-eat-sour-lemon-5273342/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "asco-6",
+      "emocion": "Asco",
+      "contexto": "Hogar",
+      "titulo": "Probar un bocado de brócoli",
+      "causaPropuesta": "Le acercan el brócoli, lo prueba y el sabor no le agrada.",
+      "reaccionDescrita": "El niño hace una mueca después de probarlo.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "cottonbro studio",
+        "url": "https://www.pexels.com/video/boy-eating-broccoli-6970091/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "asco-7",
+      "emocion": "Asco",
+      "contexto": "Hogar",
+      "titulo": "Probar limón y apartarse",
+      "causaPropuesta": "Muerde una rodaja de limón y nota el sabor ácido.",
+      "reaccionDescrita": "Frunce la cara y se aparta después del bocado.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "cottonbro studio",
+        "url": "https://www.pexels.com/video/a-little-girl-eating-a-piece-of-fruit-4711961/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "accion_y_reaccion_en_plano",
+        "visionadoCompleto": false
+      }
+    },
+    {
+      "id": "enojo-21",
+      "emocion": "Enojo",
+      "contexto": "Colegio",
+      "titulo": "Se cae una torre de bloques",
+      "causaPropuesta": "Se cayeron los bloques.",
+      "reaccionDescrita": "Se ven los bloques apilados y las piezas que se caen.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "kaboompics",
+        "url": "https://www.pexels.com/video/falling-building-blocks-7269980/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "detalle_visual_del_relato",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 0,
+        "segundos": 6.2
+      }
+    },
+    {
+      "id": "alegria-21",
+      "emocion": "Alegría",
+      "contexto": "Amigos",
+      "titulo": "Jugar a la pelota con tus amigos",
+      "causaPropuesta": "Sus amigos le pasaron la pelota.",
+      "reaccionDescrita": "Se ve el juego en grupo y cómo se pasan la pelota.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "RDNE Stock project",
+        "url": "https://www.pexels.com/video/children-playing-soccer-together-8034942/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "detalle_visual_del_relato",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 1,
+        "segundos": 9
+      }
+    },
+    {
+      "id": "tristeza-21",
+      "emocion": "Tristeza",
+      "contexto": "Hogar",
+      "titulo": "Buscar un juguete en la cesta",
+      "causaPropuesta": "No encontró su peluche.",
+      "reaccionDescrita": "El niño busca dentro de una cesta y saca otros juguetes. El relato explica qué juguete esperaba encontrar.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Ketut Subiyanto",
+        "url": "https://www.pexels.com/video/child-getting-toys-in-a-basket-4546203/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "detalle_visual_del_relato",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 0,
+        "segundos": 9
+      }
+    },
+    {
+      "id": "miedo-21",
+      "emocion": "Miedo",
+      "contexto": "Colegio",
+      "titulo": "Un globo revienta",
+      "causaPropuesta": "El globo reventó de pronto.",
+      "reaccionDescrita": "El globo se ve entero al principio y revienta mientras la niña juega. El relato enmarca el ruido inesperado.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Antonius Ferret",
+        "url": "https://www.pexels.com/video/girl-playing-and-popping-a-long-balloon-5273814/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "detalle_visual_del_relato",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 0,
+        "segundos": 5
+      }
+    },
+    {
+      "id": "enojo-22",
+      "emocion": "Enojo",
+      "contexto": "Comunidad",
+      "titulo": "La lluvia cambia el paseo",
+      "causaPropuesta": "La lluvia canceló el paseo.",
+      "reaccionDescrita": "La lluvia cae directamente sobre los juegos del parque. El relato explica que por eso se cancela el paseo.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Boris Hamer",
+        "url": "https://www.pexels.com/video/a-view-of-the-city-from-a-park-17886520/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "detalle_visual_del_relato",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 1,
+        "segundos": 8
+      }
+    },
+    {
+      "id": "alegria-22",
+      "emocion": "Alegría",
+      "contexto": "Colegio",
+      "titulo": "Mostrar un dibujo a la clase",
+      "causaPropuesta": "La clase aplaudió su dibujo.",
+      "reaccionDescrita": "El niño enseña su trabajo y se ven manos aplaudiendo.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Pavel Danilyuk",
+        "url": "https://www.pexels.com/video/a-boy-showing-his-drawing-in-front-of-his-teacher-and-classmates-8342242/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "detalle_visual_del_relato",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 9,
+        "segundos": 12
+      }
+    },
+    {
+      "id": "tristeza-22",
+      "emocion": "Tristeza",
+      "contexto": "Amigos",
+      "titulo": "Mi amigo se despide",
+      "causaPropuesta": "Su amigo se despidió.",
+      "reaccionDescrita": "Se ve la despedida en el andén y cómo una persona se aleja hacia el tren.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "RDNE Stock project",
+        "url": "https://www.pexels.com/video/a-man-leaving-his-partner-6413921/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "detalle_visual_del_relato",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 0,
+        "segundos": 8.3
+      }
+    },
+    {
+      "id": "miedo-22",
+      "emocion": "Miedo",
+      "contexto": "Comunidad",
+      "titulo": "Buscar un libro en un lugar nuevo",
+      "causaPropuesta": "No encontraba el libro en un lugar nuevo.",
+      "reaccionDescrita": "Se ve una biblioteca con estantes altos y a una persona buscando un libro. El relato sitúa la primera visita.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Tima Miroshnichenko",
+        "url": "https://www.pexels.com/video/girl-seaching-for-a-book-in-a-library-6550145/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "detalle_visual_del_relato",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 0,
+        "segundos": 9
+      }
+    },
+    {
+      "id": "enojo-23",
+      "emocion": "Enojo",
+      "contexto": "Amigos",
+      "titulo": "Esperar turno para bajar",
+      "causaPropuesta": "Tuvo que esperar su turno.",
+      "reaccionDescrita": "Se ve a los niños esperando en la escalera y bajando por el tobogán de uno en uno.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Thakor Kaushik",
+        "url": "https://www.pexels.com/video/children-playing-on-a-slide-in-a-park-17566449/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "detalle_visual_del_relato",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 10,
+        "segundos": 9
+      }
+    },
+    {
+      "id": "alegria-23",
+      "emocion": "Alegría",
+      "contexto": "Hogar",
+      "titulo": "Leer un cuento con la abuela",
+      "causaPropuesta": "Su abuela le leyó un cuento.",
+      "reaccionDescrita": "Se ve a la abuela y al nieto mirando juntos un libro abierto.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Mikhail Nilov",
+        "url": "https://www.pexels.com/video/grandmother-reading-a-book-to-her-grandson-6970193/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "detalle_visual_del_relato",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 0,
+        "segundos": 8
+      }
+    },
+    {
+      "id": "tristeza-23",
+      "emocion": "Tristeza",
+      "contexto": "Colegio",
+      "titulo": "Las hojas de la planta se secaron",
+      "causaPropuesta": "La planta que cuidaba se secó.",
+      "reaccionDescrita": "Se ven una planta verde y otra con muchas hojas secas. El relato presenta quién la cuidaba.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Ketut Subiyanto",
+        "url": "https://www.pexels.com/video/close-up-shot-of-hanging-plants-4326408/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "detalle_visual_del_relato",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 0,
+        "segundos": 7
+      }
+    },
+    {
+      "id": "miedo-23",
+      "emocion": "Miedo",
+      "contexto": "Hogar",
+      "titulo": "Un relámpago en la noche",
+      "causaPropuesta": "Vio un relámpago durante la tormenta.",
+      "reaccionDescrita": "Se ven gotas en la ventana de noche y el cielo se ilumina durante la tormenta.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Brett Sayles",
+        "url": "https://www.pexels.com/video/close-up-view-of-raindrops-and-lightning-on-a-glass-window-5930874/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "detalle_visual_del_relato",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 14,
+        "segundos": 9
+      }
+    },
+    {
+      "id": "alegria-24",
+      "emocion": "Alegría",
+      "contexto": "Amigos",
+      "titulo": "Compartir comida en el recreo",
+      "causaPropuesta": "Sus amigos compartieron la merienda.",
+      "reaccionDescrita": "Se ve al grupo sentado junto y compartiendo la comida de sus recipientes.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "Yan Krukau",
+        "url": "https://www.pexels.com/video/kids-eating-at-the-table-8616863/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "detalle_visual_del_relato",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 10,
+        "segundos": 11
+      }
+    },
+    {
+      "id": "miedo-24",
+      "emocion": "Miedo",
+      "contexto": "Comunidad",
+      "titulo": "Un perro ladra detrás de la reja",
+      "causaPropuesta": "El perro ladró al pasar.",
+      "reaccionDescrita": "La toma avanza por la calle y se ve al perro ladrando detrás de la reja.",
+      "fuente": {
+        "proveedor": "Pexels",
+        "autor": "CityXcape",
+        "url": "https://www.pexels.com/video/a-dog-barking-behind-a-mesh-fencing-4051577/",
+        "licencia": "pexels"
+      },
+      "revision": {
+        "evidencia": "ficha_y_fotogramas",
+        "estado": "detalle_visual_del_relato",
+        "visionadoCompleto": false
+      },
+      "gif": {
+        "desde": 15,
+        "segundos": 9
+      }
+    }
+  ]
+}

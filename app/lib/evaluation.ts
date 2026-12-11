@@ -11,8 +11,8 @@ export function recordActivity(activities: Activity[], activity: Activity) {
   return [...activities, activity];
 }
 
-export function hasScenarioContent(scenario: Pick<Scenario, "title" | "story" | "cause" | "explanation">) {
-  return [scenario.title, scenario.story, scenario.cause, scenario.explanation].every(value => value.trim().length > 0);
+export function hasScenarioContent(scenario: Pick<Scenario, "title" | "story" | "cause">) {
+  return [scenario.title, scenario.story, scenario.cause].every(value => value.trim().length > 0);
 }
 
 export function downloadJson(filename: string, value: unknown) {

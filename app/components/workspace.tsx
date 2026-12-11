@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useRef, useState, type SetStateAction } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { Logo, Modal, useStored, defaults, type Preferences } from "./shared";
@@ -11,20 +11,26 @@ import SessionSetup from "./session-setup";
 import SessionSummary from "./session-summary";
 import { createSession, activeSessionKey, sessionsKey, sessionActivities, type PracticeSession } from "../lib/sessions";
 import Icon, { type IconName } from "./app-icon";
-import Scene from "./scene";
-import { contexts, emotions, initialScenarios, type Activity, type Context, type Emotion, type Scenario } from "../lib/scenarios";
+import ScenarioVisual, { ScenarioThumbnail } from "./scenario-visual";
+import ScenarioMediaPicker from "./scenario-media-picker";
+import { CauseEditor } from "./cause-choices";
+import { gifSizeLimit, hasGifHeader, removeGif, storeGif } from "../lib/local-gifs";
+import { defaultClipTemplate, findDatasetClip } from "../lib/scenario-media";
+import { hasEmotionFeedbackClue, initialCauseExercise, type CauseExercise } from "../lib/cause-choices";
+import { contexts, emotionFeedbackLimit, emotions, initialScenarios, upgradeScenarioExamples, type Activity, type Context, type Emotion, type Scenario } from "../lib/scenarios";
 
 type View = "library" | "summary" | "children" | "progress";
 function Badge({ status }: { status: Scenario["status"] }) {
   return <span className={`status-badge ${status}`}><Icon name={status === "published" ? "check" : status === "review" ? "clock" : "edit"} size={12}/>{status === "published" ? "Publicado" : status === "review" ? "En revisión" : "Borrador"}</span>;
 }
-export default function Workspace() {
+export default function Workspace({ availableClips }: { availableClips: string[] }) {
   const router = useRouter();
-  const [preparing, setPreparing] = useState<Scenario | null>(null);
+  const [preparing, setPreparing] = useState<{ initial?: string } | null>(null);
   // Presentation preference only; this does not grant access or verify identity.
   const [storedRole, setStoredRole] = useStored<unknown>("emocontex-adult-role-v1", "professional", "sessionStorage");
   const role = storedRole === "caregiver" ? "caregiver" : "professional";
-  const [scenarios, setScenarios] = useStored<Scenario[]>("emocontex-scenarios-v1", initialScenarios);
+  const [savedScenarios, setScenarios] = useStored<Scenario[]>("emocontex-scenarios-v1", initialScenarios);
+  const scenarios = upgradeScenarioExamples(savedScenarios);
   const [legacyActivities] = useStored<Activity[]>("emocontex-activities-v1", []);
   const [sessions] = useStored<PracticeSession[]>(sessionsKey, []);
   const activities = sessionActivities(legacyActivities, sessions);
@@ -52,6 +58,11 @@ export default function Workspace() {
   const navigate = (next: View) => { setView(next); setMobileNav(false); setNotice(""); };
   const persistScenarios = (next: Scenario[]) => { try { setScenarios(next); return true; } catch { setNotice("No se pudo guardar. Habilita el almacenamiento del navegador e inténtalo otra vez."); return false; } };
   const updatePreferences = (next: Preferences) => { try { setPreferences(next); } catch { setNotice("No se pudieron guardar las preferencias. Revisa el almacenamiento del navegador."); } };
+  function prepareSession() {
+    if (published.length) setPreparing({});
+    else setNotice("Publica primero un escenario desde la biblioteca.");
+  }
+
   function exportLibrary() {
     const blob = new Blob([JSON.stringify({ version: 1, mode: "demo", scenarios }, null, 2)], { type: "application/json" });
     const url = URL.createObjectURL(blob);
@@ -83,18 +94,26 @@ export default function Workspace() {
             <div className="filter-row"><div className="context-filters"><span className="filter-label"><Icon name="pin" size={15}/>Contexto</span>{["Todos", ...contexts].map(item => <button key={item} className={`filter-chip ${context === item ? "chosen" : ""}`} aria-pressed={context === item} onClick={() => { setContext(item); setPage(1); }}>{item}</button>)}</div><label className="emotion-filter"><span className="emotion-filter-icon">☺</span><select aria-label="Filtrar por emoción" value={emotion} onChange={e => { setEmotion(e.target.value); setPage(1); }}><option value="Todas">Todas las emociones</option>{emotions.map(item => <option key={item}>{item}</option>)}</select></label></div>
           </section>
           <div className="results-heading"><span>{filtered.length} historias para acompañar</span></div>
-          <section className="scenario-grid" aria-label="Escenarios disponibles">{visible.map(s => <article className="scenario-card" key={s.id}><div className="card-art"><Scene variant={s.scene} title={s.story}/><span className="context-badge"><Icon name={s.context === "Hogar" ? "home" : s.context === "Colegio" ? "book" : s.context === "Amigos" ? "people" : "pin"} size={12}/>{s.context}</span><span className="age-badge">{s.age}</span></div><div className="card-body"><div className="card-status-row"><span className={`emotion-badge emotion-${s.emotion}`}><span/>{s.emotion}</span><Badge status={s.status}/></div><h2>{s.title}</h2><p className="card-description">{s.description}</p><div className="card-meta"><span><Icon name="book" size={13}/>Historia guiada</span><span><Icon name="sound" size={13}/>Audio opcional</span></div><div className="card-footer"><button className="text-button" onClick={() => setEditor(s)} aria-label={`Editar ${s.title}`}><Icon name="edit" size={15}/>Editar</button><button className={`button card-action ${s.status !== "published" ? "review-action" : ""}`} onClick={() => s.status === "published" ? setPreview(s) : setEditor(s)}>{s.status === "published" ? <><Icon name="eye" size={15}/>Ver historia</> : <><Icon name="edit" size={15}/>Revisar {s.status === "draft" ? "borrador" : "historia"}</>}<Icon name="arrow" size={15}/></button></div></div></article>)}</section>
+          <section className="scenario-grid" aria-label="Escenarios disponibles">{visible.map(s => <article className="scenario-card" key={s.id}><div className="card-art"><ScenarioThumbnail key={s.media?.id} scenario={s} large/><span className="context-badge"><Icon name={s.context === "Hogar" ? "home" : s.context === "Colegio" ? "book" : s.context === "Amigos" ? "people" : "pin"} size={12}/>{s.context}</span><span className="age-badge">{s.age}</span></div><div className="card-body"><div className="card-status-row"><span className={`emotion-badge emotion-${s.emotion}`}><span/>{s.emotion}</span><Badge status={s.status}/></div><h2>{s.title}</h2><p className="card-description">{s.description}</p><div className="card-meta"><span><Icon name="book" size={13}/>Historia guiada</span><span><Icon name="sound" size={13}/>Audio opcional</span></div><div className="card-footer"><button className="text-button" onClick={() => setEditor(s)} aria-label={`Editar ${s.title}`}><Icon name="edit" size={15}/>Editar</button><button className={`button card-action ${s.status !== "published" ? "review-action" : ""}`} onClick={() => s.status === "published" ? setPreview(s) : setEditor(s)}>{s.status === "published" ? <><Icon name="eye" size={15}/>Ver historia</> : <><Icon name="edit" size={15}/>Revisar {s.status === "draft" ? "borrador" : "historia"}</>}<Icon name="arrow" size={15}/></button></div></div></article>)}</section>
           {filtered.length === 0 && <div className="empty-state"><Icon name="search" size={34}/><h2>No encontramos esa historia</h2><p>Prueba con otra palabra o explora todos los escenarios.</p><button className="button secondary" onClick={() => { setContext("Todos"); setEmotion("Todas"); setStatus("all"); setSearch(""); setPage(1); }}>Limpiar filtros</button></div>}
           <div className="pagination-row"><span>Mostrando {filtered.length ? (currentPage - 1) * 6 + 1 : 0}–{Math.min(currentPage * 6, filtered.length)} de {filtered.length} escenarios</span><nav className="pagination" aria-label="Páginas de escenarios"><button aria-label="Página anterior" disabled={currentPage === 1} onClick={() => setPage(currentPage - 1)}><Icon name="chevron" size={16} style={{ transform: "rotate(180deg)" }}/></button>{Array.from({ length: totalPages }, (_, i) => <button key={i} aria-label={`Página ${i + 1}`} aria-current={currentPage === i + 1 ? "page" : undefined} className={currentPage === i + 1 ? "current" : ""} onClick={() => setPage(i + 1)}>{i + 1}</button>)}<button aria-label="Página siguiente" disabled={currentPage === totalPages} onClick={() => setPage(currentPage + 1)}><Icon name="chevron" size={16}/></button></nav></div>
           <div className="bottom-note"><button className="text-button" onClick={exportLibrary}><Icon name="download" size={15}/>Exportar biblioteca</button></div>
-        </> : <Dashboard role={role} view={view} sessions={sessions} activities={activities} scenarios={scenarios} onLibrary={() => role === "professional" ? navigate("library") : published[0] && setPreparing(published[0])} onStart={() => published[0] ? setPreparing(published[0]) : setNotice("Publica primero un escenario desde la biblioteca.")} onReview={() => { navigate("library"); setStatus("review"); }}/ >}
+        </> : <Dashboard role={role} view={view} sessions={sessions} activities={activities} scenarios={scenarios} onLibrary={() => role === "professional" ? navigate("library") : prepareSession()} onStart={prepareSession} onReview={() => { navigate("library"); setStatus("review"); }}/ >}
         <div className={notice ? "notice" : ""} role="status">{notice}{notice && <button className="icon-button" aria-label="Cerrar aviso" onClick={() => setNotice("")}><Icon name="close" size={16}/></button>}</div>
       </main>
       <footer className="app-footer"><Link href="/">Conocer EMOCONTEX</Link><span>Psicología y Computación <span className="footer-dot">·</span> Hecho con cuidado en Arequipa</span></footer>
     </div>
-    {preparing && <SessionSetup scenarios={published} initial={preparing.id} onClose={() => setPreparing(null)} onLaunch={ids => { try { sessionStorage.setItem(activeSessionKey, JSON.stringify(createSession(ids, scenarios, crypto.randomUUID(), new Date().toISOString()))); router.push("/practicar"); } catch { setNotice("No pudimos preparar la sesión. Habilita el almacenamiento del navegador."); setPreparing(null); } }}/> }
-    {editor && <Editor scenario={editor === "new" ? null : editor} onClose={() => setEditor(null)} onSave={s => { if (persistScenarios(scenarios.some(item => item.id === s.id) ? scenarios.map(item => item.id === s.id ? s : item) : [...scenarios, s])) { setEditor(null); setNotice(s.status === "published" ? "Escenario publicado en la biblioteca." : "Cambios guardados. El escenario aún no está disponible en modo niño."); } }}/ >}
-    {preview && <Modal title={preview.title} onClose={() => setPreview(null)}><Scene variant={preview.scene} title={preview.story} large/><div className="preview-copy"><span className={`emotion-badge emotion-${preview.emotion}`}>{preview.emotion}</span><p>{preview.story}</p><div className="info-box"><Icon name="leaf"/><p>Una historia, una emoción y una explicación. Puedes detener la actividad en cualquier momento.</p></div><button className="button primary full-width" onClick={() => { setPreparing(preview); setPreview(null); }}>Preparar esta historia<Icon name="arrow" size={18}/></button></div></Modal>}
+    {preparing && <SessionSetup scenarios={published} initial={preparing.initial} onClose={() => setPreparing(null)} onLaunch={ids => { try { sessionStorage.setItem(activeSessionKey, JSON.stringify(createSession(ids, scenarios, crypto.randomUUID(), new Date().toISOString()))); router.push("/practicar"); } catch { setNotice("No pudimos preparar la sesión. Habilita el almacenamiento del navegador."); setPreparing(null); } }}/> }
+    {editor && <Editor scenario={editor === "new" ? null : editor} availableClips={availableClips} onClose={() => setEditor(null)} onSave={scenario => {
+      const next = scenarios.some(item => item.id === scenario.id)
+        ? scenarios.map(item => item.id === scenario.id ? scenario : item)
+        : [...scenarios, scenario];
+      if (!persistScenarios(next)) return false;
+      setEditor(null);
+      setNotice(scenario.status === "published" ? "Escenario publicado en la biblioteca." : "Cambios guardados. El escenario aún no está disponible en modo niño.");
+      return true;
+    }}/>}
+    {preview && <Modal title={preview.title} onClose={() => setPreview(null)}><ScenarioVisual key={preview.id} scenario={preview}/><div className="preview-copy"><span className={`emotion-badge emotion-${preview.emotion}`}>{preview.emotion}</span><p>{preview.story}</p><div className="info-box"><Icon name="leaf"/><p>Una historia, una emoción y una explicación. Puedes detener la actividad en cualquier momento.</p></div><button className="button primary full-width" onClick={() => { setPreparing({ initial: preview.id }); setPreview(null); }}>Preparar esta historia<Icon name="arrow" size={18}/></button></div></Modal>}
     {settings && <Modal title="Un espacio a tu medida" onClose={() => setSettings(false)}><p className="muted">Estas preferencias se guardan en este navegador.</p>{([{ key: "sound", label: "Audio disponible", detail: "La historia solo se escucha cuando se solicita." }, { key: "largeText", label: "Texto más grande", detail: "Aumenta el tamaño de lectura de la plataforma." }, { key: "reducedMotion", label: "Movimiento reducido", detail: "Mantiene las interacciones sin animaciones." }] as const).map(item => <label className="preference-row" key={item.key}><span><strong>{item.label}</strong><small>{item.detail}</small></span><input type="checkbox" role="switch" checked={preferences[item.key]} onChange={e => updatePreferences({ ...preferences, [item.key]: e.target.checked })}/></label>)}{preferences.sound && <NarrationSettings preferences={preferences} onChange={updatePreferences}/>}<button className="button primary full-width" onClick={() => setSettings(false)}>Guardar y continuar<Icon name="check" size={18}/></button></Modal>}
     {feedback && <FeedbackForm screen={view === "library" ? "Biblioteca" : view === "progress" ? "Seguimiento" : view === "children" ? "Acompañamiento" : "Resumen"} onClose={() => setFeedback(false)}/>}
     {help && <Modal title="Te acompañamos paso a paso" onClose={() => setHelp(false)}><div className="help-steps"><div><span>1</span><section><h3>Prepara una historia</h3><p>Explora la biblioteca o crea un escenario. Revisa el texto, la emoción y su explicación.</p></section></div><div><span>2</span><section><h3>Revisa antes de publicar</h3><p>Los borradores no aparecen en el modo niño. La aprobación requiere la revisión de un profesional.</p></section></div><div><span>3</span><section><h3>Acompaña a su ritmo</h3><p>Abre una historia publicada y acompaña la actividad. El audio es opcional y siempre puedes hacer una pausa.</p></section></div></div><div className="info-box"><Icon name="shield"/><p>Los registros se guardan solo en este navegador. La narración puede usar servicios de voz en línea del navegador. No hay cuentas, permisos de acceso ni sincronización; elegir un espacio no verifica la identidad. No ingreses datos personales de niños. Borrar los datos del navegador elimina los registros. Las historias requieren revisión profesional; publicarlas no constituye una validación clínica.</p></div></Modal>}
@@ -118,26 +137,217 @@ function Dashboard({ role, view, sessions, activities, scenarios, onLibrary, onS
   </>;
 }
 
-function Editor({ scenario, onClose, onSave }: { scenario: Scenario | null; onClose: () => void; onSave: (s: Scenario) => void }) {
+function Editor({ scenario, availableClips, onClose, onSave }: {
+  scenario: Scenario | null;
+  availableClips: string[];
+  onClose: () => void;
+  onSave: (scenario: Scenario) => boolean;
+}) {
+  const [scenarioId] = useState(() => scenario?.id ?? crypto.randomUUID());
   const [title, setTitle] = useState(scenario?.title ?? "");
-  const [context, setContext] = useState<Context>(scenario?.context ?? "Colegio");
+  const [context, setContext] = useState<Context>(scenario?.context ?? "Hogar");
   const [emotion, setEmotion] = useState<Emotion>(scenario?.emotion ?? "Alegría");
   const [story, setStory] = useState(scenario?.story ?? "");
-  const [explanation, setExplanation] = useState(scenario?.explanation ?? "");
-  const [cause, setCause] = useState(scenario?.cause ?? "");
+  const [storyForSuggestions, setStoryForSuggestions] = useState("");
+  const [emotionFeedback, setEmotionFeedback] = useState(scenario?.emotionFeedback ?? "");
   const [approved, setApproved] = useState(false);
-  const [generated, setGenerated] = useState(false);
+  const [templateNotice, setTemplateNotice] = useState("");
   const [error, setError] = useState("");
-  function save(status: Scenario["status"]) {
-    if (!hasScenarioContent({ title, story, cause, explanation })) { setError("Completa todos los campos con contenido antes de guardar."); return; }
-    if (status === "published" && !approved) { setError("Confirma la revisión del contenido antes de publicarlo."); return; }
-    onSave({ id: scenario?.id ?? crypto.randomUUID(), title: title.trim(), context, emotion, story: story.trim(), description: story.trim(), explanation: explanation.trim(), cause: cause.trim(), status, scene: scenario?.scene ?? contexts.indexOf(context) % 6, age: scenario?.age ?? "8–12 años" });
-  }
-  function example() {
-    const sample = initialScenarios.find(s => s.emotion === emotion && s.context === context);
-    if (!sample) { setError("No hay una plantilla para esta combinación. Prueba otra emoción o escribe tu propia historia."); return; }
-    setTitle(sample.title); setStory(sample.story); setExplanation(sample.explanation); setCause(sample.cause); setGenerated(true); setApproved(false); setError("");
-  }
-  return <Modal title={scenario ? "Revisar escenario" : "Crear un nuevo escenario"} onClose={onClose} wide><form onSubmit={e => { e.preventDefault(); const action = (e.nativeEvent as SubmitEvent).submitter as HTMLButtonElement; save((action?.value || "draft") as Scenario["status"]); }} onChange={() => setApproved(false)}><div className="editor-layout"><aside className="editor-assistant"><span className="assistant-icon"><Icon name="sparkles" size={24}/></span><h3>Plantillas de historias</h3><p>Define el contexto y la emoción que quieres explorar.</p><label>Contexto<select value={context} onChange={e => setContext(e.target.value as Context)}>{contexts.map(c => <option key={c}>{c}</option>)}</select></label><label>Emoción<select value={emotion} onChange={e => setEmotion(e.target.value as Emotion)}>{emotions.map(c => <option key={c}>{c}</option>)}</select></label><button type="button" className="button secondary full-width" onClick={example}><Icon name="sparkles" size={17}/>Usar plantilla</button><p className="small">Plantillas locales editables, sin generación con IA.</p><div className="info-box"><Icon name="shield" size={20}/><p>Un borrador siempre necesita tu revisión antes de publicarse.</p></div></aside><div className="editor-fields">{generated && <div className="inline-notice" role="status">Plantilla cargada. Adapta el contenido antes de continuar.</div>}<label>Título del escenario<input required maxLength={90} value={title} onChange={e => setTitle(e.target.value)} placeholder="Por ejemplo: Un lugar en el juego"/></label><label>¿Qué ocurre en la historia?<textarea required maxLength={700} rows={4} value={story} onChange={e => setStory(e.target.value)} placeholder="Describe una situación cotidiana con frases breves."/></label><label>¿Por qué podría sentirse así?<textarea required maxLength={300} rows={2} value={cause} onChange={e => setCause(e.target.value)} placeholder="Describe la pista del contexto que explica la emoción."/></label><label>Explicación para acompañar<textarea required maxLength={700} rows={3} value={explanation} onChange={e => setExplanation(e.target.value)} placeholder="Valida la emoción y explica su relación con la historia."/></label><label className="approval-check" onChange={e => e.stopPropagation()}><input type="checkbox" checked={approved} onChange={e => setApproved(e.target.checked)}/><span>He revisado la historia, la causa y la explicación. Es adecuada para la práctica acompañada.</span></label>{error && <p className="form-error" role="alert">{error}</p>}</div></div><div className="modal-actions"><button type="button" className="text-button" onClick={onClose}>Cancelar</button><button type="submit" value="draft" className="button secondary">Guardar borrador</button><button type="submit" value="review" className="button secondary">Enviar a revisión</button><button type="submit" value="published" className="button primary"><Icon name="check" size={17}/>Aprobar y publicar</button></div></form></Modal>;
-}
+  const [media, setMedia] = useState(scenario?.media);
+  const [exercise, setExercise] = useState<CauseExercise>(
+    () => scenario?.causeExercise ?? initialCauseExercise({ id: scenarioId, story, cause: scenario?.cause ?? "" }),
+  );
+  const updateExercise = useCallback((update: SetStateAction<CauseExercise>) => {
+    setExercise(update);
+    setApproved(false);
+  }, []);
+  const [file, setFile] = useState<File>();
+  const [saving, setSaving] = useState(false);
+  const savingRef = useRef(false);
+  const cause = exercise.options[exercise.correctIndex].text;
 
+  function close() {
+    if (!savingRef.current) onClose();
+  }
+
+  function selectEmotion(next: Emotion) {
+    setEmotion(next);
+    setApproved(false);
+    if (media?.kind === "clip" && !findDatasetClip(media.id, next, context)) setMedia(undefined);
+  }
+
+  function selectContext(next: Context) {
+    setContext(next);
+    setApproved(false);
+    if (media?.kind === "clip" && !findDatasetClip(media.id, emotion, next)) setMedia(undefined);
+  }
+
+  function selectClip(id: string) {
+    setFile(undefined);
+    setMedia({ kind: "clip", id });
+    setApproved(false);
+    setError("");
+  }
+
+  function selectGif(gif: File) {
+    if (!gif.size || gif.size > gifSizeLimit) {
+      setError("El GIF debe tener un tamaño de hasta 20 MB.");
+      return;
+    }
+    setFile(gif);
+    setMedia(undefined);
+    setApproved(false);
+    setError("");
+  }
+
+  function clearMedia() {
+    setMedia(undefined);
+    setFile(undefined);
+    setApproved(false);
+    setError("");
+  }
+
+  function useClipCause(text: string) {
+    setExercise(current => {
+      const options: CauseExercise["options"] = [...current.options];
+      const position = current.correctIndex;
+      options[position] = { ...options[position], text };
+      return { ...current, options };
+    });
+    setApproved(false);
+    setError("");
+  }
+
+  async function save(status: Scenario["status"]) {
+    if (savingRef.current) return;
+    if (!hasScenarioContent({ title, story, cause })) {
+      setError("Completa todos los campos obligatorios: título, relato y causa.");
+      return;
+    }
+    const [first, second] = exercise.options.map(option => ({ ...option, text: option.text.trim() }));
+    if (status !== "draft" && (!first.text || !second.text ||
+      first.text.toLocaleLowerCase("es") === second.text.toLocaleLowerCase("es"))) {
+      setError("Escribe dos opciones distintas para la pregunta del porqué.");
+      return;
+    }
+    if (hasEmotionFeedbackClue(emotionFeedback, [first.text, second.text])) {
+      setError("Quita del mensaje de la emoción las pistas sobre el porqué. Escribe solo una frase de ánimo.");
+      return;
+    }
+    if (status === "published" && !approved) {
+      setError("Confirma la revisión del contenido antes de publicarlo.");
+      return;
+    }
+
+    setError("");
+    savingRef.current = true;
+    setSaving(true);
+    let newGifId: string | undefined;
+    let saved = false;
+    try {
+      let attachment = media;
+      if (attachment?.kind === "clip" && !findDatasetClip(attachment.id, emotion, context)) attachment = undefined;
+      if (file) {
+        if (!(await hasGifHeader(file))) {
+          setError("El archivo seleccionado no es un GIF válido.");
+          return;
+        }
+        newGifId = crypto.randomUUID();
+        await storeGif(newGifId, file);
+        attachment = { kind: "gif", id: newGifId, name: file.name };
+      }
+      saved = onSave({
+        id: scenarioId,
+        title: title.trim(), context, emotion, story: story.trim(), description: story.trim(),
+        explanation: scenario?.explanation ?? "", emotionFeedback: emotionFeedback.trim(), cause: cause.trim(), status,
+        scene: scenario?.scene ?? contexts.indexOf(context) % 6, age: scenario?.age ?? "8–12 años",
+        media: attachment, causeExercise: { options: [first, second], correctIndex: exercise.correctIndex },
+      });
+      const previous = scenario?.media;
+      if (saved && previous?.kind === "gif" && previous.id !== attachment?.id) {
+        void removeGif(previous.id).catch(() => {});
+      }
+    } catch {
+      setError("No pudimos guardar el archivo en este navegador. Vuelve a intentarlo.");
+    } finally {
+      if (!saved && newGifId) void removeGif(newGifId).catch(() => {});
+      savingRef.current = false;
+      if (!saved) setSaving(false);
+    }
+  }
+
+  function example() {
+    const videoTemplate = defaultClipTemplate(emotion, context, availableClips);
+    const sample = videoTemplate ?? initialScenarios.find(s => s.emotion === emotion && s.context === context);
+    if (!sample) {
+      setError("No hay una plantilla para esta combinación. Prueba otra emoción o escribe tu propia historia.");
+      return;
+    }
+    setTitle(sample.title);
+    setStory(sample.story);
+    const clip = "media" in sample && sample.media?.kind === "clip" ? sample.media.id : undefined;
+    const clipId = videoTemplate?.clipId ?? (clip && availableClips.includes(clip) ? clip : undefined);
+    const causeExercise = "causeExercise" in sample ? sample.causeExercise : undefined;
+    setExercise(causeExercise ?? initialCauseExercise({ id: scenarioId, story: sample.story, cause: sample.cause }));
+    setEmotionFeedback("emotionFeedback" in sample ? sample.emotionFeedback ?? "" : "");
+    if (clipId) selectClip(clipId);
+    setTemplateNotice(clipId ? "Plantilla y clip cargados." : "Plantilla cargada. No hay un clip para esta combinación.");
+    setApproved(false);
+    setError("");
+  }
+
+  return <Modal title={scenario ? "Revisar escenario" : "Crear un nuevo escenario"} onClose={close} wide>
+    <form onSubmit={event => {
+      event.preventDefault();
+      const action = (event.nativeEvent as SubmitEvent).submitter as HTMLButtonElement;
+      void save((action?.value || "draft") as Scenario["status"]);
+    }} onChange={() => setApproved(false)}>
+      <div className="editor-layout">
+        <aside className="editor-assistant">
+          <h3>Datos del escenario</h3>
+          <label>Contexto<select disabled={saving} value={context} onChange={event => selectContext(event.target.value as Context)}>
+            {contexts.map(item => <option key={item}>{item}</option>)}
+          </select></label>
+          <label>Emoción<select disabled={saving} value={emotion} onChange={event => selectEmotion(event.target.value as Emotion)}>
+            {emotions.map(item => <option key={item}>{item}</option>)}
+          </select></label>
+          <div className="info-box"><Icon name="shield" size={20}/><p>Un borrador siempre necesita tu revisión antes de publicarse.</p></div>
+        </aside>
+        <div className="editor-fields">
+          <ScenarioMediaPicker emotion={emotion} context={context} available={availableClips} media={media} file={file}
+            choosing={saving} onClip={selectClip} onGif={selectGif} onClear={clearMedia} onContext={selectContext}
+            onCause={useClipCause}/>
+          <div className="editor-template">
+            <button type="button" disabled={saving} className="button secondary" onClick={example}>
+              <Icon name="sparkles" size={17}/>Usar plantilla
+            </button>
+            <p className="small">Plantillas locales editables, sin generación con IA.</p>
+          </div>
+          {templateNotice && <div className="inline-notice" role="status">{templateNotice}</div>}
+          <label>Título del escenario<input required disabled={saving} maxLength={90} value={title} onChange={event => setTitle(event.target.value)} placeholder="Por ejemplo: Un lugar en el juego"/></label>
+          <label>¿Qué ocurre en la historia?<textarea required disabled={saving} maxLength={700} rows={4} value={story} onChange={event => setStory(event.target.value)}
+            onBlur={event => setStoryForSuggestions(event.currentTarget.value.trim())}
+            placeholder="Describe una situación cotidiana con frases breves."/></label>
+          <label>Mensaje al acertar la emoción
+            <input disabled={saving} maxLength={emotionFeedbackLimit} value={emotionFeedback}
+              onChange={event => setEmotionFeedback(event.target.value)} placeholder="¡Bien hecho!"/>
+            <small>Escribe una frase corta de ánimo. Evita contar lo que pasó en la historia.</small>
+          </label>
+          <CauseEditor id={scenarioId} story={storyForSuggestions} exercise={exercise}
+            disabled={saving} onChange={updateExercise}/>
+          <label className="approval-check" onChange={event => event.stopPropagation()}>
+            <input type="checkbox" disabled={saving} checked={approved} onChange={event => setApproved(event.target.checked)}/>
+            <span>He revisado la historia y sus respuestas. Es adecuada para la práctica acompañada.</span>
+          </label>
+          {error && <p className="form-error" role="alert">{error}</p>}
+        </div>
+      </div>
+      <div className="modal-actions">
+        <button type="button" disabled={saving} className="text-button" onClick={close}>Cancelar</button>
+        <button type="submit" disabled={saving} value="draft" className="button secondary">Guardar borrador</button>
+        <button type="submit" disabled={saving} value="review" className="button secondary">Enviar a revisión</button>
+        <button type="submit" disabled={saving} value="published" className="button primary"><Icon name="check" size={17}/>Aprobar y publicar</button>
+      </div>
+    </form>
+  </Modal>;
+}
