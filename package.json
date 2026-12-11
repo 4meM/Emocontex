@@ -3,9 +3,9 @@
   "version": "0.1.0",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
+    "dev": "node datasets/descargar.mjs --arranque && next dev",
+    "build": "node datasets/descargar.mjs --arranque && next build",
+    "start": "node datasets/descargar.mjs --arranque && next start",
     "dataset:descargar": "node datasets/descargar.mjs",
     "lint": "eslint",
     "test:e2e": "playwright test"

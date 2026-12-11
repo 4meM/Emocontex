@@ -43,11 +43,12 @@ Para preparar el catálogo en otro equipo, usa Bun y Node.js 20 o posterior. Eje
 
 ```sh
 bun install --frozen-lockfile
-bun run dataset:descargar
 bun run dev
 ```
 
-El catálogo [emocontex-dataset-piloto.json](datasets/emocontex-dataset-piloto.json) incluye clips para las seis emociones. El comando guarda los MP4 en `public/datasets/media/` y omite los que ya están instalados. Si una descarga falla, vuelve a ejecutar el comando para completar las pendientes. Si tienes FFmpeg en el PATH, el mismo comando genera los GIF cortos de los escenarios base y sus miniaturas. También puedes indicar la ruta del ejecutable en `EMOCONTEX_FFMPEG`. Los MP4 funcionan como animación en bucle si el GIF todavía no está instalado. Si el servidor estaba abierto, reinícialo para que pueda servir los archivos nuevos.
+El catálogo [emocontex-dataset-piloto.json](datasets/emocontex-dataset-piloto.json) incluye clips para las seis emociones. Los comandos `dev`, `build` y `start` preparan automáticamente los archivos que faltan en `public/datasets/media/`. En una copia nueva, la primera ejecución necesita conexión a Internet. Si queda una descarga pendiente, puedes completar el catálogo con `bun run dataset:descargar` y reiniciar el servidor.
+
+Si tienes FFmpeg en el PATH, la preparación también genera los GIF de los escenarios base y sus miniaturas. Puedes indicar la ruta del ejecutable en `EMOCONTEX_FFMPEG`. Con los MP4, Emocontex reproduce el mismo tramo en bucle y saca su primer fotograma para las tarjetas.
 
 En **Espacio adulto → Crear escenario**, el contexto y la emoción filtran la galería. Si esa combinación está vacía, puedes cambiar a un contexto con clips para la misma emoción. También puedes adjuntar un GIF propio de hasta 20 MB, que se guarda en el navegador donde creaste el escenario. La práctica reproduce los clips en bucle y el modo de movimiento reducido muestra el primer fotograma.
 

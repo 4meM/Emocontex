@@ -8,6 +8,8 @@ import { promisify } from "node:util";
 
 const { escenas } = JSON.parse(await readFile(new URL("./emocontex-dataset-piloto.json", import.meta.url), "utf8"));
 const folder = new URL("../public/datasets/media/", import.meta.url);
+const starting = process.argv.includes("--arranque");
+const startupSignal = starting ? AbortSignal.timeout(45_000) : undefined;
 await mkdir(folder, { recursive: true });
 
 const run = promisify(execFile);
@@ -74,7 +76,7 @@ async function download(clip) {
   if (await isMp4(target)) return "ya estaba disponible";
   const temporary = new URL(`${clip.id}.${process.pid}.part`, folder);
   try {
-    const signal = AbortSignal.timeout(90_000);
+    const signal = startupSignal ?? AbortSignal.timeout(90_000);
     let media;
     for (const query of ["?w=640", "?h=640", "?w=426", "?h=480", "?w=960", ""]) {
       const response = await fetch(`https://www.pexels.com/download/video/${videoId}/${query}`, {
@@ -108,7 +110,7 @@ for (let index = 0; index < escenas.length; index += 3) {
     try {
       const result = await download(clip);
       await prepareAnimation(clip);
-      console.log(`${clip.id} — ${result}`);
+      if (!starting || result === "descargado") console.log(`${clip.id} — ${result}`);
     } catch (error) {
       failed++;
       console.error(`${clip.id} — ${error.message}`);
@@ -117,7 +119,10 @@ for (let index = 0; index < escenas.length; index += 3) {
 }
 
 console.log(`${escenas.length - failed}/${escenas.length} clips disponibles.`);
-if (!canMakeGifs && escenas.some(clip => clip.gif)) {
+if (!starting && !canMakeGifs && escenas.some(clip => clip.gif)) {
   console.log("Con FFmpeg instalado puedes generar los GIF y sus miniaturas al volver a ejecutar este comando.");
 }
-if (failed) process.exitCode = 1;
+if (failed) {
+  if (starting) console.error("El catálogo audiovisual está incompleto. Ejecuta el comando dataset:descargar para reintentar y reinicia Emocontex.");
+  else process.exitCode = 1;
+}

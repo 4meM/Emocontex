@@ -7,10 +7,19 @@ import { datasetClipUrl, findDatasetClip } from "../lib/scenario-media";
 import { loopGif, readGif } from "../lib/local-gifs";
 import Scene from "./scene";
 
-export function ClipPlayer({ id, title, fallback, repeat = false }: {
-  id: string; title: string; fallback?: ReactNode; repeat?: boolean;
+type ClipExcerpt = { desde: number; segundos: number };
+
+export function ClipPlayer({ id, title, fallback, repeat = false, excerpt }: {
+  id: string; title: string; fallback?: ReactNode; repeat?: boolean; excerpt?: ClipExcerpt;
 }) {
   const [failed, setFailed] = useState(false);
+
+  function keepWithinExcerpt(video: HTMLVideoElement) {
+    if (!excerpt || video.seeking || excerpt.desde >= video.duration) return;
+    if (video.currentTime < excerpt.desde || video.currentTime >= excerpt.desde + excerpt.segundos) {
+      video.currentTime = excerpt.desde;
+    }
+  }
   if (failed) return <>{fallback}<p role="status" className="media-message">El clip no está disponible en este equipo.</p></>;
 
   return <video
@@ -24,6 +33,8 @@ export function ClipPlayer({ id, title, fallback, repeat = false }: {
     muted
     playsInline
     preload="metadata"
+    onLoadedMetadata={event => keepWithinExcerpt(event.currentTarget)}
+    onTimeUpdate={event => keepWithinExcerpt(event.currentTarget)}
     onError={() => setFailed(true)}
   />;
 }
@@ -65,9 +76,11 @@ export function GifPlayer({ file, id, title, fallback, repeat = false }: {
   </div>;
 }
 
-function CatalogGif({ scenario, id, fallback }: { scenario: Scenario; id: string; fallback: ReactNode }) {
+function CatalogGif({ scenario, id, excerpt, fallback }: {
+  scenario: Scenario; id: string; excerpt: ClipExcerpt; fallback: ReactNode;
+}) {
   const [failed, setFailed] = useState(false);
-  if (failed) return <ClipPlayer id={id} title={scenario.story} fallback={fallback} repeat/>;
+  if (failed) return <ClipPlayer id={id} title={scenario.story} fallback={fallback} excerpt={excerpt} repeat/>;
   return <Image className="scene-media scene-video" src={datasetClipUrl(id, "gif")} alt={scenario.story}
     width={320} height={180} unoptimized onError={() => setFailed(true)}/>;
 }
@@ -83,7 +96,7 @@ export default function ScenarioVisual({ scenario, paused = false, repeat = fals
 
   const clip = findDatasetClip(media.id, scenario.emotion, scenario.context);
   if (!clip) return fallback;
-  if (clip.gif) return <CatalogGif key={clip.id} scenario={scenario} id={clip.id} fallback={fallback}/>;
+  if (clip.gif) return <CatalogGif key={clip.id} scenario={scenario} id={clip.id} excerpt={clip.gif} fallback={fallback}/>;
   return <ClipPlayer key={clip.id} id={clip.id} title={scenario.story} fallback={fallback}
     repeat={repeat}/>;
 }
@@ -95,6 +108,7 @@ export function ScenarioThumbnail({ scenario, large = false }: { scenario: Scena
   const clip = media?.kind === "clip" ? findDatasetClip(media.id, scenario.emotion, scenario.context) : undefined;
   const clipId = clip?.id;
   const hasPoster = Boolean(clip?.gif);
+  const frameTime = clip?.gif?.desde ?? 0;
   const gifId = media?.kind === "gif" ? media.id : undefined;
 
   useEffect(() => {
@@ -149,16 +163,25 @@ export function ScenarioThumbnail({ scenario, large = false }: { scenario: Scena
         video.playsInline = true;
         releaseVideo = () => {
           video.onloadeddata = null;
+          video.onseeked = null;
           video.onerror = null;
           video.removeAttribute("src");
           video.load();
         };
-        video.onloadeddata = () => {
+        const capture = () => {
           try {
             paint(video, video.videoWidth, video.videoHeight);
           } finally {
             releaseVideo?.();
           }
+        };
+        video.onloadeddata = () => {
+          if (frameTime > 0 && frameTime < video.duration) {
+            video.onseeked = capture;
+            video.currentTime = frameTime;
+            return;
+          }
+          capture();
         };
         video.onerror = releaseVideo;
         video.src = datasetClipUrl(clipId);
@@ -178,7 +201,7 @@ export function ScenarioThumbnail({ scenario, large = false }: { scenario: Scena
       observer.disconnect();
       releaseVideo?.();
     };
-  }, [clipId, gifId, hasPoster]);
+  }, [clipId, gifId, hasPoster, frameTime]);
 
   return <span className={large ? "session-thumbnail scene-media" : "session-thumbnail"} aria-hidden="true">
     {!hasFrame && <Scene variant={scenario.scene} title={scenario.title}/>}
