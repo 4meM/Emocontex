@@ -1,12 +1,24 @@
-export type Emotion = "Alegría" | "Tristeza" | "Enojo" | "Miedo";
+import type { ScenarioAttachment } from "./scenario-media";
+import { illustratedCauseExercise, type CauseExercise, type IllustratedAction } from "./cause-choices";
+
+export const emotions = ["Alegría", "Tristeza", "Enojo", "Miedo", "Sorpresa", "Asco"] as const;
+export const emotionFeedbackLimit = 70;
+
+export function emotionFeedbackMessage(value?: string) {
+  const message = typeof value === "string" ? value.trim() : "";
+  return message && message.length <= emotionFeedbackLimit && !/[\r\n]/.test(message) ? message : "¡Bien hecho!";
+}
+export type Emotion = typeof emotions[number];
 export type Context = "Colegio" | "Hogar" | "Amigos" | "Comunidad";
 export type Scenario = {
   id: string; title: string; context: Context; emotion: Emotion;
   description: string; story: string; explanation: string; cause: string;
   status: "published" | "review" | "draft"; scene: number; age: string;
+  media?: ScenarioAttachment;
+  causeExercise?: CauseExercise;
+  emotionFeedback?: string;
 };
 export type Activity = { id: string; title: string; emotion: Emotion; answer: string; cause: string; date: string; scenarioId?: string; status?: "completed" | "interrupted" };
-export const emotions: Emotion[] = ["Alegría", "Tristeza", "Enojo", "Miedo"];
 export const contexts: Context[] = ["Colegio", "Hogar", "Amigos", "Comunidad"];
 const rows: [string, Context, Emotion, string, string, string][] = [
   ["Mi torre se cayó", "Colegio", "Enojo", "Diego construye una torre de bloques y un compañero la derriba sin querer. Una oportunidad para reconocer lo que siente.", "Diego construyó una torre con mucho cuidado. Un compañero pasó corriendo y la derribó sin querer.", "Su torre se cayó después de construirla con cuidado."],
@@ -26,10 +38,57 @@ const rows: [string, Context, Emotion, string, string, string][] = [
   ["El rompecabezas", "Hogar", "Enojo", "Una pieza que no encaja nos permite practicar una pausa y pedir ayuda.", "Camila intentó poner una pieza varias veces. No encajaba y ella quería terminar su rompecabezas.", "La pieza no encaja aunque lo ha intentado."],
   ["El perro del vecino", "Comunidad", "Miedo", "Encontrarse con un perro desconocido puede dar miedo. Podemos mantener distancia y buscar compañía.", "Bruno caminaba con su mamá. Un perro grande que no conocía empezó a ladrar cerca de ellos.", "Un perro desconocido empezó a ladrar cerca."],
 ];
-export const initialScenarios: Scenario[] = rows.map((row, index) => ({
+const legacyScenarios: Scenario[] = rows.map((row, index) => ({
   id: `scenario-${index + 1}`, title: row[0], context: row[1], emotion: row[2],
   description: row[3], story: row[4], cause: row[5],
   explanation: `En esta historia, ${row[2].toLowerCase()} es una posibilidad. ${row[5]} Otras personas podrían sentirse de otra manera, y podemos conversar sobre ello.`,
   status: [3, 5, 8].includes(index) ? "review" : index === 14 ? "draft" : "published",
   scene: index % 6, age: index % 3 === 0 ? "8–10 años" : "8–12 años",
 }));
+
+const illustratedScenarios: [clip: string, story: string, correct: IllustratedAction, alternative: IllustratedAction][] = [
+  ["enojo-21", "Diego construyó una torre con mucho cuidado. Algunas piezas se cayeron.", ["Se cayeron los bloques.", "knockDown"], ["Diego construyó una torre con mucho cuidado.", "blocks"]],
+  ["alegria-21", "Lucía llegó al patio. Sus amigos le pasaron la pelota para jugar juntos.", ["Sus amigos le pasaron la pelota.", "football", "friends"], ["Llegó al patio.", "park", "walk"]],
+  ["tristeza-21", "Alex sacó otros juguetes de la cesta. Buscó su peluche favorito, pero no lo encontró.", ["No encontró su peluche.", "search", "teddy"], ["Sacó otros juguetes.", "play"]],
+  ["miedo-21", "En el recreo, una niña jugaba con un globo. El globo reventó de pronto.", ["El globo reventó de pronto.", "pop"], ["Jugaba con el globo.", "balloon"]],
+  ["alegria-6", "Ana miró la masa sobre la mesa. Luego cocinó con su mamá y su hermano.", ["Cocinó con su familia.", "cook", "friends"], ["Miró la masa.", "look"]],
+  ["enojo-22", "Tomás se preparó para ir al parque. La lluvia mojó los juegos y el paseo se canceló.", ["La lluvia canceló el paseo.", "rain", "park"], ["Se preparó para salir.", "walk"]],
+  ["alegria-22", "Un niño se puso de pie con su dibujo. Cuando lo mostró, la clase aplaudió.", ["La clase aplaudió su dibujo.", "draw", "clap"], ["Se puso de pie.", "finish"]],
+  ["tristeza-22", "Dos amigos esperan juntos en el andén. Uno se despide y camina hacia el tren.", ["Su amigo se despidió.", "goodbye", "train"], ["Esperaron juntos el tren.", "wait"]],
+  ["miedo-22", "Sara caminó entre los estantes. Era su primera vez en la biblioteca y no encontraba el libro que buscaba.", ["No encontraba el libro en un lugar nuevo.", "library", "search"], ["Caminó entre los estantes.", "walk"]],
+  ["enojo-23", "Luis miró el tobogán. Otro niño bajó primero y Luis tuvo que esperar su turno.", ["Tuvo que esperar su turno.", "wait", "slide"], ["Miró el tobogán.", "look"]],
+  ["alegria-23", "Un niño y su abuela se sentaron en el sofá. Su abuela le leyó un cuento.", ["Su abuela le leyó un cuento.", "grandmother", "read"], ["Se sentaron en el sofá.", "home"]],
+  ["tristeza-23", "Nico miró una planta verde del salón. Al lado, vio que la planta que cuidaba tenía las hojas secas.", ["La planta que cuidaba se secó.", "wilt"], ["Miró una planta verde.", "look", "plant"]],
+  ["miedo-23", "María se acostó en su cama. Vio un relámpago por la ventana durante la tormenta.", ["Vio un relámpago durante la tormenta.", "thunder"], ["Se acostó en su cama.", "sleep"]],
+  ["alegria-24", "Andrés se sentó a la mesa. Sus amigos compartieron la merienda con él.", ["Sus amigos compartieron la merienda.", "share", "snack"], ["Se sentó a la mesa.", "wait"]],
+  ["enojo-4", "Camila tomó el rompecabezas. Intentó mover las piezas, pero no pudo colocarlas.", ["Las piezas no encajaban.", "puzzle", "no"], ["Tomó el rompecabezas.", "puzzle"]],
+  ["miedo-24", "Bruno caminó por la calle. El perro de un vecino ladró detrás de la reja.", ["El perro ladró al pasar.", "dog", "bark"], ["Caminó por la calle.", "walk"]],
+];
+
+export const initialScenarios: Scenario[] = legacyScenarios.map((scenario, index) => {
+  const [clip, story, correct, alternative] = illustratedScenarios[index];
+  return {
+    ...scenario,
+    story,
+    description: story,
+    cause: correct[0],
+    causeExercise: illustratedCauseExercise(correct, alternative),
+    emotionFeedback: emotionFeedbackMessage(),
+    explanation: "",
+    media: { kind: "clip", id: clip },
+  };
+});
+
+const previousExamples = new Map(legacyScenarios.map((scenario, index) => [scenario.id, {
+  previous: scenario,
+  current: initialScenarios[index],
+}]));
+
+export function upgradeScenarioExamples(scenarios: Scenario[]) {
+  return scenarios.map(scenario => {
+    const example = previousExamples.get(scenario.id);
+    if (!example || scenario.media || scenario.causeExercise || scenario.emotionFeedback !== undefined) return scenario;
+    const fields = Object.keys(example.previous) as (keyof Scenario)[];
+    return fields.every(field => scenario[field] === example.previous[field]) ? example.current : scenario;
+  });
+}

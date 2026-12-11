@@ -17,6 +17,10 @@
 /.next/
 /out/
 
+# clips de stock que se descargan en cada instalación
+/public/datasets/media/
+/datasets/retirados/
+
 # production
 /build
 

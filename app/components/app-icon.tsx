@@ -1,7 +1,11 @@
 import type { CSSProperties } from "react";
 
-export type IconName = "grid" | "people" | "book" | "sparkles" | "chart" | "settings" | "arrow" | "chevron" | "plus" | "search" | "bell" | "check" | "shield" | "leaf" | "sound" | "edit" | "eye" | "close" | "clock" | "home" | "pin" | "help" | "logout" | "download";
+export type IconName = "grid" | "people" | "book" | "sparkles" | "chart" | "settings" | "arrow" | "chevron" | "plus" | "search" | "bell" | "check" | "shield" | "leaf" | "sound" | "edit" | "eye" | "close" | "clock" | "home" | "pin" | "help" | "logout" | "download" | "arrow-up" | "arrow-down" | "trash" | "retry";
 const paths: Record<IconName, string> = {
+  "arrow-up": "M12 20V4 m-6 6 6-6 6 6",
+  "arrow-down": "M12 4v16 m-6-6 6 6 6-6",
+  retry: "M4 6v6h6 M4 12a8 8 0 1 1 2.3 5.7",
+  trash: "M4 7h16 M9 7V4h6v3 M6 7l1 13h10l1-13 M10 10v6 M14 10v6",
   grid: "M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z",
   people: "M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2 M9 11a4 4 0 1 0 0-8 4 4 0 0 0 0 8 M18 8a3 3 0 0 1 0 6 M22 21v-2a4 4 0 0 0-3-3.87",
   book: "M4 3h6v18H4z M14 4l5-1 3 17-5 1z M1 21h22 M4 7h6",

@@ -24,5 +24,5 @@ test("professional copy preserves local-storage limits and review requirements",
   assert.match(workspace, /Plantillas locales editables, sin generación con IA/);
   assert.match(workspace, /mode: "demo"/);
   assert.match(preparation, /según lo acordado con el profesional/);
-  assert.match(preparation, /He revisado estas historias y acompañaré la sesión/);
+  assert.match(preparation, /He revisado los escenarios y acompañaré la sesión/);
 });
